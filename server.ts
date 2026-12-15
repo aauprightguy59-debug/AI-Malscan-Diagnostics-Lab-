@@ -426,6 +426,13 @@ app.post('/api/diagnose', async (req, res) => {
 Analyze this high-resolution Giemsa-stained ${filmType === 'thick' ? 'THICK' : 'THIN'} blood smear microscope slide and provide a definitive clinical malaria diagnosis.
 Clinical Context: ${patientContext}
 First assess slide preparation quality (film thickness, staining, drying artefacts) and output slide_quality_score (0-100); poor smears get a low score and a confidenceScore below 0.50.
+Examine ALL fields carefully for every Plasmodium species, including LOW-density infections. Do NOT default to "None" unless you have reviewed multiple fields and are confident no parasites are present. If even a few characteristic parasites are seen, report them (parasiteDetected=true) with the correct species.
+Species morphology — distinguish by RBC size and inclusions:
+- Plasmodium falciparum: normal-sized RBCs, delicate ring forms (often multiple per RBC), double chromatin dots, appliqué/accole forms; no stippling.
+- Plasmodium vivax: ENLARGED/pale RBCs (~1.5x) with irregular ameboid trophozoites and prominent pink Schüffner's stippling.
+- Plasmodium malariae: NORMAL or slightly smaller RBCs with compact round/oval or band-form trophozoites, coarse dark pigment, NO stippling.
+- Plasmodium ovale: oval RBCs with fimbriated/ragged edges and James's dots.
+Report the single best-matching species. Use RBC enlargement + Schüffner's dots for vivax; use normal/small RBCs + band forms + no stippling for malariae.
 ${rdtResult ? `Cross-check against the rapid diagnostic test (RDT): ${JSON.stringify(rdtResult)}. If RDT is positive but no parasites are visible, set discordanceFlag to true.` : 'No RDT provided; set discordanceFlag to false.'}
 Provide your output strictly in JSON according to the schema provided.`;
 
@@ -434,6 +441,7 @@ Provide your output strictly in JSON according to the schema provided.`;
       contents: [imagePart, { text: systemPrompt }],
       config: {
         responseMimeType: 'application/json',
+        temperature: 0,
         responseSchema: {
           type: Type.OBJECT,
           properties: {

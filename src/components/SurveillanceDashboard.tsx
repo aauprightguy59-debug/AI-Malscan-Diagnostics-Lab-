@@ -11,12 +11,13 @@ import {
 import { 
   Search, ShieldAlert, Activity, FileText, CheckCircle, Database, Filter, ArrowUpRight, 
   MapPin, Clock, Info, X, Heart, HeartPulse, Zap, ShieldCheck, Dna, Printer, Layers, AlertOctagon,
-  Download, HardDrive, FileSpreadsheet, FileJson, Check, Upload, RefreshCw, BarChart2, History, Building2
+  Download, HardDrive, FileSpreadsheet, FileJson, Check, Upload, RefreshCw, BarChart2, History, Building2, FlaskConical
 } from 'lucide-react';
 import { DiagnosticRecord, labLogo, LabFacility, ChiefTechnician } from '../types';
 import PrintReportDossier from './PrintReportDossier';
 import DatabaseBackupModal from './DatabaseBackupModal';
 import AuditTrailSection from './AuditTrailSection';
+import AccuracyTestPanel from './AccuracyTestPanel';
 import { 
   generateSurveillanceCsv, 
   generateDatabaseBackupPackage, 
@@ -38,7 +39,7 @@ export default function SurveillanceDashboard({
   technician,
   onRestoreRecords 
 }: SurveillanceDashboardProps) {
-  const [activeSubTab, setActiveSubTab] = useState<'surveillance' | 'audit_trail'>('surveillance');
+  const [activeSubTab, setActiveSubTab] = useState<'surveillance' | 'audit_trail' | 'accuracy'>('surveillance');
   const [searchTerm, setSearchTerm] = useState('');
   const [speciesFilter, setSpeciesFilter] = useState('ALL');
   const [nodeCodeFilter, setNodeCodeFilter] = useState('ALL');
@@ -309,6 +310,22 @@ export default function SurveillanceDashboard({
           <span>Sync & Offline Audit Trail</span>
           <span className="bg-slate-950 px-1.5 py-0.5 rounded text-[10px] text-emerald-400 border border-slate-800 font-normal">
             TRACEABLE
+          </span>
+        </button>
+
+        <button
+          id="tab-accuracy-test"
+          onClick={() => setActiveSubTab('accuracy')}
+          className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer ${
+            activeSubTab === 'accuracy'
+              ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-sm'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900 border border-transparent'
+          }`}
+        >
+          <FlaskConical className="h-4 w-4" />
+          <span>AI Accuracy Test</span>
+          <span className="bg-slate-950 px-1.5 py-0.5 rounded text-[10px] text-teal-400 border border-slate-800 font-normal">
+            VALIDATION
           </span>
         </button>
       </div>
@@ -747,6 +764,11 @@ export default function SurveillanceDashboard({
           availableNodeCodes={availableNodeCodes}
           initialNodeFilter={nodeCodeFilter !== 'ALL' ? nodeCodeFilter : 'ALL'}
         />
+      )}
+
+      {/* TAB CONTENT 3: AI ACCURACY TEST / VALIDATION */}
+      {activeSubTab === 'accuracy' && (
+        <AccuracyTestPanel />
       )}
 
       {/* Print Dossier Modal Preview */}
